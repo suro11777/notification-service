@@ -1,58 +1,92 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+## 📌 About Project
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Notification Service — микросервис для массовой отправки уведомлений (Email / SMS), построенный на асинхронной архитектуре.
 
-## About Laravel
+### Основные возможности:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- массовая отправка уведомлений
+- приоритизация сообщений (high / normal)
+- гарантированная доставка (at-least-once)
+- идемпотентность запросов (Idempotency-Key)
+- очередь обработки через RabbitMQ
+- асинхронная доставка через Laravel Queue Workers
+- хранение статусов уведомлений (queued → sent → delivered → failed)
+- контроль повторных запросов через Redis
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 🐳 Infrastructure
 
-## Learning Laravel
+- PostgreSQL → хранение уведомлений
+- RabbitMQ → очередь обработки
+- Redis → rate limiting
+- Laravel Queue Workers → асинхронная обработка
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## ⚙️ Tech Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.4+
+- Laravel 13+
+- PostgreSQL
+- RabbitMQ
+- Redis
+- Docker / Docker Compose
+- OpenAPI (Swagger)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🚀 Quick Start
 
 ```bash
-composer require laravel/boost --dev
+docker compose up -d --build
 
-php artisan boost:install
+docker compose exec app php artisan migrate
+
+docker compose exec app php artisan db:seed
+
+docker compose exec app php artisan config:clear
+
+docker compose exec app php artisan cache:clear
+```
+---
+
+## 📡 API Documentation (Swagger)
+
+Swagger доступен после запуска проекта:
+
+http://localhost:8000/api/documentation
+
+### 📤 Send Notifications
+
+```http
+POST api/notifications
+```
+#### Idempotency-Key: unique-key
+#### Content-Type: application/json
+### Body
+```json
+{
+  "channel": "email",
+  "priority": "high",
+  "message": "Hello user",
+  "subscriber_ids": [1, 2, 3]
+}
+```
+## 📥 Get Subscriber Notifications
+```http 
+GET /subscribers/{id}/notifications
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Проверка очереди RabbitMQ
 
-## Contributing
+RabbitMQ UI:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+http://localhost:15672
 
-## Code of Conduct
+Login:
+guest / guest
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Tests
 
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+docker compose exec app php artisan test
+```

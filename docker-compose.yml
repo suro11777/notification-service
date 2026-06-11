@@ -1,0 +1,94 @@
+services:
+
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+
+        container_name: notification-app
+
+        restart: unless-stopped
+
+        ports:
+            - "8000:8000"
+
+        depends_on:
+            - postgres
+            - redis
+            - rabbitmq
+
+        volumes:
+            - ./:/var/www/html
+
+        networks:
+            - notification-network
+
+    queue:
+        build:
+            context: .
+            dockerfile: Dockerfile
+
+        container_name: notification-queue
+
+        command: php artisan queue:work rabbitmq --queue=notifications_high,notifications_normal
+
+        depends_on:
+            - postgres
+            - redis
+            - rabbitmq
+
+        volumes:
+            - ./:/var/www/html
+
+        networks:
+            - notification-network
+
+        restart: unless-stopped
+
+    postgres:
+        image: postgres:17
+
+        container_name: notification-postgres
+
+        restart: unless-stopped
+
+        environment:
+            POSTGRES_DB: notification_service
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: postgres
+
+        ports:
+            - "5432:5432"
+
+        networks:
+            - notification-network
+
+    redis:
+        image: redis:7-alpine
+
+        container_name: notification-redis
+
+        restart: unless-stopped
+
+        ports:
+            - "6379:6379"
+
+        networks:
+            - notification-network
+
+    rabbitmq:
+        image: rabbitmq:3-management
+
+        container_name: notification-rabbitmq
+
+        restart: unless-stopped
+
+        ports:
+            - "5672:5672"
+            - "15672:15672"
+
+        networks:
+            - notification-network
+
+networks:
+    notification-network:
